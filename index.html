@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 4 Asian English Olympiad Exam</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+            --timer-bg: #e74c3c;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding-bottom: 60px; /* Space for footer */
+            line-height: 1.6;
+        }
+
+        /* --- Login / Start Screen --- */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #ece9e6, #ffffff);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .login-card h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: 'Times New Roman', Times, serif;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: 'Times New Roman', Times, serif;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #1a252f;
+        }
+        
+        .btn-cancel {
+            background-color: #95a5a6;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* --- Main Exam Interface --- */
+        #exam-interface {
+            display: none; /* Hidden initially */
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 100px; /* Space for sticky header */
+        }
+
+        /* Sticky Header */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .header-info h1 {
+            font-size: 1.2rem;
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .header-info p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        #timer-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--timer-bg);
+            background: #fff0f0;
+            padding: 5px 15px;
+            border-radius: 4px;
+            border: 1px solid var(--timer-bg);
+        }
+
+        /* Sections and Questions */
+        .exam-meta {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        details {
+            background: var(--card-bg);
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        summary {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            list-style: none; /* Hide default triangle */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        summary:after {
+            content: '+'; 
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        details[open] summary:after {
+            content: '-';
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-content {
+            padding: 20px;
+        }
+
+        .question-card {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .question-card:last-child {
+            border-bottom: none;
+        }
+
+        .q-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 1.05rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        @media(min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f0f0f0;
+        }
+
+        .option-label input {
+            margin-right: 10px;
+        }
+
+        /* Passage Text */
+        .passage {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid var(--accent-color);
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        /* Footer */
+        .exam-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .submit-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* --- Modals (Confirmation & Results) --- */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-modal.active {
+            display: flex;
+        }
+        
+        /* Result Specifics */
+        #result-screen {
+            display: none; /* Managed by ID directly */
+            overflow-y: auto;
+            align-items: flex-start; /* Results need scrolling usually */
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .result-content {
+            background: white;
+            max-width: 800px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Confirmation Specifics */
+        .confirm-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-top: 5px solid var(--timer-bg);
+        }
+
+        .confirm-box h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+        
+        .modal-btns {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .modal-btns .btn {
+            width: auto;
+            min-width: 120px;
+        }
+
+        .score-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .explanation-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #eee;
+        }
+
+        .explanation-item.incorrect {
+            border-left: 4px solid var(--timer-bg);
+            background-color: #fff5f5;
+        }
+
+        .explanation-item.correct {
+            border-left: 4px solid #2ecc71;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>Asian English Olympiad<br>Grade 4</h2>
+            <p>Teacher: MD Showket Hasan</p>
+            <form id="student-form" onsubmit="startExam(event)">
+                <div class="input-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" required placeholder="Enter your full name">
+                </div>
+                <div class="input-group">
+                    <label for="studentNumber">Student Number</label>
+                    <input type="text" id="studentNumber" required placeholder="Enter your ID">
+                </div>
+                <button type="submit" class="btn">Start Exam</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- EXAM INTERFACE -->
+    <div id="exam-interface">
+        
+        <header>
+            <div class="header-info">
+                <h1>English Olympiad</h1>
+                <p>Student: <span id="display-name"></span></p>
+            </div>
+            <div id="timer-display">35:00</div>
+        </header>
+
+        <div class="exam-meta">
+            <h2>Asian English Olympiad Test for Grade 5 (Thailand)</h2>
+            <p><strong>CEFR Level:</strong> A2-B1 | <strong>Total Questions:</strong> 35</p>
+            <p style="color: var(--timer-bg);"><strong>Time Limit:</strong> 35 Minutes</p>
+        </div>
+
+        <form id="exam-form">
+
+            <!-- Section 1 -->
+            <details open>
+                <summary>Section 1: Grammar Guidelines (Questions 1-7)</summary>
+                <div class="section-content">
+                    <p><em>Instructions: Choose the best answer that follows the correct grammar rule.</em></p>
+
+                    <div class="question-card">
+                        <span class="q-text">1. Which sentence correctly uses the indefinite article?</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q1" value="A"> A) She is the honest girl.</label>
+                            <label class="option-label"><input type="radio" name="q1" value="B"> B) He wants an apple from that tree.</label>
+                            <label class="option-label"><input type="radio" name="q1" value="C"> C) We saw elephants at a zoo.</label>
+                            <label class="option-label"><input type="radio" name="q1" value="D"> D) They are going to the university tomorrow.</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">2. When do we use "no article" before a noun?</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q2" value="A"> A) When talking about one specific item</label>
+                            <label class="option-label"><input type="radio" name="q2" value="B"> B) When the noun starts with a vowel sound</label>
+                            <label class="option-label"><input type="radio" name="q2" value="C"> C) When referring to all things of a certain type in general</label>
+                            <label class="option-label"><input type="radio" name="q2" value="D"> D) When mentioning something for the first time</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">3. What is the correct comparative form of "interesting"?</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q3" value="A"> A) interestinger</label>
+                            <label class="option-label"><input type="radio" name="q3" value="B"> B) more interesting</label>
+                            <label class="option-label"><input type="radio" name="q3" value="C"> C) most interesting</label>
+                            <label class="option-label"><input type="radio" name="q3" value="D"> D) interestingest</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">4. Which sentence correctly shows a habitual action?</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q4" value="A"> A) She is swimming every morning.</label>
+                            <label class="option-label"><input type="radio" name="q4" value="B"> B) She swims every morning.</label>
+                            <label class="option-label"><input type="radio" name="q4" value="C"> C) She swam every morning.</label>
+                            <label class="option-label"><input type="radio" name="q4" value="D"> D) She will swim every morning.</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">5. Choose the correct modal verb for advice:</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q5" value="A"> A) You must eat too much candy.</label>
+                            <label class="option-label"><input type="radio" name="q5" value="B"> B) You can eat too much candy.</label>
+                            <label class="option-label"><input type="radio" name="q5" value="C"> C) You should not eat too much candy.</label>
+                            <label class="option-label"><input type="radio" name="q5" value="D"> D) You will not eat too much candy.</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">6. When do we use "the" before a noun?</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q6" value="A"> A) When it's the first time we mention a singular, countable noun</label>
+                            <label class="option-label"><input type="radio" name="q6" value="B"> B) When the listener knows exactly which thing we mean</label>
+                            <label class="option-label"><input type="radio" name="q6" value="C"> C) When talking about jobs and professions</label>
+                            <label class="option-label"><input type="radio" name="q6" value="D"> D) When the noun is plural and general</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">7. Which word is uncountable?</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q7" value="A"> A) book</label>
+                            <label class="option-label"><input type="radio" name="q7" value="B"> B) water</label>
+                            <label class="option-label"><input type="radio" name="q7" value="C"> C) pencil</label>
+                            <label class="option-label"><input type="radio" name="q7" value="D"> D) student</label>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 2 -->
+            <details>
+                <summary>Section 2: Real World Situations (Questions 8-14)</summary>
+                <div class="section-content">
+                    <p><em>Instructions: Read each situation and choose the most appropriate answer.</em></p>
+
+                    <div class="question-card">
+                        <span class="q-text">8. At a Thai market, you want to buy one mango. You say:</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q8" value="A"> A) "I want the mango, please."</label>
+                            <label class="option-label"><input type="radio" name="q8" value="B"> B) "I want a mango, please."</label>
+                            <label class="option-label"><input type="radio" name="q8" value="C"> C) "I want mango, please."</label>
+                            <label class="option-label"><input type="radio" name="q8" value="D"> D) "I want some mango, please."</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">9. Somchai: "Where is Mali?" <br> Ploy: "She _______ her homework in her room."</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q9" value="A"> A) do</label>
+                            <label class="option-label"><input type="radio" name="q9" value="B"> B) is doing</label>
+                            <label class="option-label"><input type="radio" name="q9" value="C"> C) does</label>
+                            <label class="option-label"><input type="radio" name="q9" value="D"> D) will do</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">10. Teacher: "Children need _______ sleep to grow healthy." <br> Student: "Yes, they need at least 8 hours."</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q10" value="A"> A) a</label>
+                            <label class="option-label"><input type="radio" name="q10" value="B"> B) the</label>
+                            <label class="option-label"><input type="radio" name="q10" value="C"> C) no article</label>
+                            <label class="option-label"><input type="radio" name="q10" value="D"> D) an</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">11. For Loy Krathong festival, we _______ float krathongs on the river.</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q11" value="A"> A) are going to</label>
+                            <label class="option-label"><input type="radio" name="q11" value="B"> B) going to</label>
+                            <label class="option-label"><input type="radio" name="q11" value="C"> C) will going</label>
+                            <label class="option-label"><input type="radio" name="q11" value="D"> D) are go to</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">12. At a restaurant: "Would you like _______ water with your meal?"</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q12" value="A"> A) a</label>
+                            <label class="option-label"><input type="radio" name="q12" value="B"> B) the</label>
+                            <label class="option-label"><input type="radio" name="q12" value="C"> C) no article</label>
+                            <label class="option-label"><input type="radio" name="q12" value="D"> D) an</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">13. A: "______ did you visit in Chiang Mai?" <br> B: "We visited Wat Phra That Doi Suthep."</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q13" value="A"> A) What</label>
+                            <label class="option-label"><input type="radio" name="q13" value="B"> B) Where</label>
+                            <label class="option-label"><input type="radio" name="q13" value="C"> C) When</label>
+                            <label class="option-label"><input type="radio" name="q13" value="D"> D) Who</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">14. Your Thai friend is sick. You say: "You _______ see a doctor."</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q14" value="A"> A) must</label>
+                            <label class="option-label"><input type="radio" name="q14" value="B"> B) can</label>
+                            <label class="option-label"><input type="radio" name="q14" value="C"> C) should</label>
+                            <label class="option-label"><input type="radio" name="q14" value="D"> D) may</label>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 3 -->
+            <details>
+                <summary>Section 3: Error Identification (Questions 15-21)</summary>
+                <div class="section-content">
+                    <p><em>Instructions: Each sentence has ONE mistake. Choose the option that contains the error.</em></p>
+
+                    <div class="question-card">
+                        <span class="q-text">15. My brother is (A) a university student, and he studies (B) an history (C) of Thailand (D) every day.</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q15" value="A"> A</label>
+                            <label class="option-label"><input type="radio" name="q15" value="B"> B</label>
+                            <label class="option-label"><input type="radio" name="q15" value="C"> C</label>
+                            <label class="option-label"><input type="radio" name="q15" value="D"> D</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">16. We (A) went to (B) the Chatuchak Market last (C) weekend and buyed (D) many souvenirs.</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q16" value="A"> A</label>
+                            <label class="option-label"><input type="radio" name="q16" value="B"> B</label>
+                            <label class="option-label"><input type="radio" name="q16" value="C"> C</label>
+                            <label class="option-label"><input type="radio" name="q16" value="D"> D</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">17. The elephants (A) are (B) more bigger than (C) the dogs (D) in my village.</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q17" value="A"> A</label>
+                            <label class="option-label"><input type="radio" name="q17" value="B"> B</label>
+                            <label class="option-label"><input type="radio" name="q17" value="C"> C</label>
+                            <label class="option-label"><input type="radio" name="q17" value="D"> D</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">18. She (A) don't like (B) to eat (C) spicy food (D) from Isaan region.</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q18" value="A"> A</label>
+                            <label class="option-label"><input type="radio" name="q18" value="B"> B</label>
+                            <label class="option-label"><input type="radio" name="q18" value="C"> C</label>
+                            <label class="option-label"><input type="radio" name="q18" value="D"> D</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">19. I need (A) a sugar (B) for my (C) Thai iced tea. It's (D) too bitter.</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q19" value="A"> A</label>
+                            <label class="option-label"><input type="radio" name="q19" value="B"> B</label>
+                            <label class="option-label"><input type="radio" name="q19" value="C"> C</label>
+                            <label class="option-label"><input type="radio" name="q19" value="D"> D</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">20. They (A) are planning (B) to visit (C) the Bangkok (D) next month.</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q20" value="A"> A</label>
+                            <label class="option-label"><input type="radio" name="q20" value="B"> B</label>
+                            <label class="option-label"><input type="radio" name="q20" value="C"> C</label>
+                            <label class="option-label"><input type="radio" name="q20" value="D"> D</label>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <span class="q-text">21. Can (A) you give me (B) an information (C) about (D) the English camp?</span>
+                        <div class="options-grid">
+                            <label class="option-label"><input type="radio" name="q21" value="A"> A</label>
+                            <label class="option-label"><input type="radio" name="q21" value="B"> B</label>
+                            <label class="option-label"><input type="radio" name="q21" value="C"> C</label>
+                            <label class="option-label"><input type="radio" name="q21" value="D"> D</label>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 4 -->
+            <details>
+                <summary>Section 4: Cloze Test (Questions 22-28)</summary>
+                <div class="section-content">
+                    <p><em>Instructions: Read the passage. Choose the best word for each blank.</em></p>
+                    
+                    <div class="passage">
+                        "Last Sunday, Mali and her family went to <strong>(22)______</strong> beach in Hua Hin. They wanted to have <strong>(23)______</strong> picnic. Mali saw <strong>(24)______</strong> boy flying a kite. She asked her mother, 'Can I fly <strong>(25)______</strong> kite too?' Mother said, 'We don't have <strong>(26)______</strong> kite, but we can buy one from <strong>(27)______</strong> shop near the temple.' They bought a beautiful kite and <strong>(28)______</strong> it all afternoon."
+                    </div>
+
+                    <div class="question-card"><span class="q-text">22.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q22" value="A"> A) a</label><label class="option-label"><input type="radio" name="q22" value="B"> B) an</label><label class="option-label"><input type="radio" name="q22" value="C"> C) the</label><label class="option-label"><input type="radio" name="q22" value="D"> D) no article</label></div>
+                    </div>
+                    <div class="question-card"><span class="q-text">23.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q23" value="A"> A) a</label><label class="option-label"><input type="radio" name="q23" value="B"> B) an</label><label class="option-label"><input type="radio" name="q23" value="C"> C) the</label><label class="option-label"><input type="radio" name="q23" value="D"> D) no article</label></div>
+                    </div>
+                    <div class="question-card"><span class="q-text">24.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q24" value="A"> A) a</label><label class="option-label"><input type="radio" name="q24" value="B"> B) an</label><label class="option-label"><input type="radio" name="q24" value="C"> C) the</label><label class="option-label"><input type="radio" name="q24" value="D"> D) no article</label></div>
+                    </div>
+                    <div class="question-card"><span class="q-text">25.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q25" value="A"> A) a</label><label class="option-label"><input type="radio" name="q25" value="B"> B) an</label><label class="option-label"><input type="radio" name="q25" value="C"> C) the</label><label class="option-label"><input type="radio" name="q25" value="D"> D) no article</label></div>
+                    </div>
+                    <div class="question-card"><span class="q-text">26.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q26" value="A"> A) a</label><label class="option-label"><input type="radio" name="q26" value="B"> B) an</label><label class="option-label"><input type="radio" name="q26" value="C"> C) the</label><label class="option-label"><input type="radio" name="q26" value="D"> D) no article</label></div>
+                    </div>
+                    <div class="question-card"><span class="q-text">27.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q27" value="A"> A) a</label><label class="option-label"><input type="radio" name="q27" value="B"> B) an</label><label class="option-label"><input type="radio" name="q27" value="C"> C) the</label><label class="option-label"><input type="radio" name="q27" value="D"> D) no article</label></div>
+                    </div>
+                    <div class="question-card"><span class="q-text">28.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q28" value="A"> A) fly</label><label class="option-label"><input type="radio" name="q28" value="B"> B) flies</label><label class="option-label"><input type="radio" name="q28" value="C"> C) flew</label><label class="option-label"><input type="radio" name="q28" value="D"> D) flying</label></div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 5 -->
+            <details>
+                <summary>Section 5: Fill in the Blanks (Questions 29-35)</summary>
+                <div class="section-content">
+                    <p><em>Instructions: Choose the correct word or phrase to complete each sentence.</em></p>
+
+                    <div class="question-card">
+                        <span class="q-text">29. Somchai _______ to school by bus every day.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q29" value="A"> A) go</label><label class="option-label"><input type="radio" name="q29" value="B"> B) goes</label><label class="option-label"><input type="radio" name="q29" value="C"> C) going</label><label class="option-label"><input type="radio" name="q29" value="D"> D) went</label></div>
+                    </div>
+                    <div class="question-card">
+                        <span class="q-text">30. I have _______ idea for our school project.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q30" value="A"> A) a</label><label class="option-label"><input type="radio" name="q30" value="B"> B) an</label><label class="option-label"><input type="radio" name="q30" value="C"> C) the</label><label class="option-label"><input type="radio" name="q30" value="D"> D) no article</label></div>
+                    </div>
+                    <div class="question-card">
+                        <span class="q-text">31. The students are sitting _______ the classroom.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q31" value="A"> A) on</label><label class="option-label"><input type="radio" name="q31" value="B"> B) in</label><label class="option-label"><input type="radio" name="q31" value="C"> C) at</label><label class="option-label"><input type="radio" name="q31" value="D"> D) for</label></div>
+                    </div>
+                    <div class="question-card">
+                        <span class="q-text">32. She likes papaya salad, _______ she doesn't like spicy food.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q32" value="A"> A) and</label><label class="option-label"><input type="radio" name="q32" value="B"> B) but</label><label class="option-label"><input type="radio" name="q32" value="C"> C) because</label><label class="option-label"><input type="radio" name="q32" value="D"> D) or</label></div>
+                    </div>
+                    <div class="question-card">
+                        <span class="q-text">33. _______ many temples are there in Ayutthaya?</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q33" value="A"> A) How much</label><label class="option-label"><input type="radio" name="q33" value="B"> B) How many</label><label class="option-label"><input type="radio" name="q33" value="C"> C) How long</label><label class="option-label"><input type="radio" name="q33" value="D"> D) How far</label></div>
+                    </div>
+                    <div class="question-card">
+                        <span class="q-text">34. My sister _______ goes to bed before 9 PM.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q34" value="A"> A) never</label><label class="option-label"><input type="radio" name="q34" value="B"> B) usually</label><label class="option-label"><input type="radio" name="q34" value="C"> C) yesterday</label><label class="option-label"><input type="radio" name="q34" value="D"> D) last night</label></div>
+                    </div>
+                    <div class="question-card">
+                        <span class="q-text">35. We _______ have a test next Friday. Teacher already announced it.</span>
+                        <div class="options-grid"><label class="option-label"><input type="radio" name="q35" value="A"> A) are going to</label><label class="option-label"><input type="radio" name="q35" value="B"> B) will</label><label class="option-label"><input type="radio" name="q35" value="C"> C) going to</label><label class="option-label"><input type="radio" name="q35" value="D"> D) are</label></div>
+                    </div>
+                </div>
+            </details>
+
+            <div class="submit-container">
+                <button type="button" class="btn" onclick="initiateSubmit()">Submit Answer Sheet</button>
+            </div>
+            
+            <div class="exam-footer">
+                <p>Asian English Olympiad &copy; 2024</p>
+                <p>You may submit your answers at any time, even if incomplete.</p>
+            </div>
+        </form>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="custom-modal">
+        <div class="confirm-box">
+            <h3>Submit Exam?</h3>
+            <p id="confirm-text-body"></p>
+            <div class="modal-btns">
+                <button class="btn btn-cancel" onclick="closeConfirmModal()">Return</button>
+                <button class="btn" onclick="finalizeSubmission()">Yes, Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT MODAL -->
+    <div id="result-screen" class="custom-modal">
+        <div class="result-content">
+            <div class="score-header">
+                <h2>Exam Results</h2>
+                <p>Student: <span id="res-name"></span> | ID: <span id="res-id"></span></p>
+                <div class="score-big" id="final-score">0 / 35</div>
+            </div>
+            <div id="explanation-container">
+                <!-- Explanations will be injected here via JS -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="location.reload()">Exit Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Answer Key
+        const answers = {
+            q1: 'B', q2: 'C', q3: 'B', q4: 'B', q5: 'C', q6: 'B', q7: 'B',
+            q8: 'B', q9: 'B', q10: 'C', q11: 'A', q12: 'C', q13: 'B', q14: 'C',
+            q15: 'B', q16: 'D', q17: 'B', q18: 'A', q19: 'A', q20: 'C', q21: 'B',
+            q22: 'C', q23: 'A', q24: 'A', q25: 'A', q26: 'A', q27: 'C', q28: 'C',
+            q29: 'B', q30: 'B', q31: 'B', q32: 'B', q33: 'B', q34: 'B', q35: 'A'
+        };
+
+        const explanations = {
+            q1: 'Option B is correct. "An apple" uses the indefinite article correctly before a vowel sound.',
+            q2: 'Option C is correct. Use "no article" for plural/uncountable nouns in a general sense.',
+            q3: 'Option B is correct. "Interesting" is 3+ syllables, so use "more".',
+            q4: 'Option B is correct. Present simple "swims" is used for habitual actions.',
+            q5: 'Option C is correct. "Should" is used for advice.',
+            q6: 'Option B is correct. "The" is used when identity is specific.',
+            q7: 'Option B is correct. Water is uncountable.',
+            q8: 'Option B is correct. "A mango" refers to any one item in general.',
+            q9: 'Option B is correct. Present continuous "is doing" for actions right now.',
+            q10: 'Option C is correct. "Sleep" is uncountable and general.',
+            q11: 'Option A is correct. "Are going to" expresses future plans.',
+            q12: 'Option C is correct. "Water" is uncountable and general here.',
+            q13: 'Option B is correct. "Where" asks about place.',
+            q14: 'Option C is correct. "Should" gives friendly advice.',
+            q15: 'Option B is correct. Error: "an history". Should be "a history" (H is consonant sound).',
+            q16: 'Option D is correct. Error: "buyed". Irregular past is "bought".',
+            q17: 'Option B is correct. Error: "more bigger". Double comparative.',
+            q18: 'Option A is correct. Error: "don\'t". She "doesn\'t".',
+            q19: 'Option A is correct. Error: "a sugar". Sugar is uncountable.',
+            q20: 'Option C is correct. Error: "the Bangkok". Cities don\'t use "the".',
+            q21: 'Option B is correct. Error: "an information". Information is uncountable.',
+            q22: 'Option C is correct. "The beach" is specific/known.',
+            q23: 'Option A is correct. "A picnic" is singular/general first mention.',
+            q24: 'Option A is correct. "A boy" is first mention.',
+            q25: 'Option A is correct. "A kite" is singular/general.',
+            q26: 'Option A is correct. "A kite" remains indefinite.',
+            q27: 'Option C is correct. "The shop" is specific (near the temple).',
+            q28: 'Option C is correct. Past tense "flew" for last Sunday.',
+            q29: 'Option B is correct. Third person singular "goes".',
+            q30: 'Option B is correct. "An idea" (vowel sound).',
+            q31: 'Option B is correct. "In" the classroom.',
+            q32: 'Option B is correct. "But" shows contrast.',
+            q33: 'Option B is correct. "How many" for countable nouns (temples).',
+            q34: 'Option B is correct. "Usually" fits the frequency context.',
+            q35: 'Option A is correct. "Are going to" for planned future.'
+        };
+
+        // Timer Variables
+        let timeTotal = 35 * 60; // 35 minutes in seconds
+        let timerInterval;
+
+        function startExam(e) {
+            e.preventDefault();
+            const name = document.getElementById('studentName').value;
+            const number = document.getElementById('studentNumber').value;
+
+            if(name && number) {
+                // Hide Login, Show Exam
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('exam-interface').style.display = 'block';
+                document.getElementById('display-name').innerText = name + " (" + number + ")";
+                
+                // Start Timer
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            const display = document.getElementById('timer-display');
+            
+            // Clear existing interval to prevent duplicates
+            if (timerInterval) clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+                let minutes = Math.floor(timeTotal / 60);
+                let seconds = timeTotal % 60;
+
+                // Formatting 00:00
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.innerText = minutes + ":" + seconds;
+
+                if (timeTotal <= 0) {
+                    clearInterval(timerInterval);
+                    finalizeSubmission(); // Auto submit
+                } else {
+                    timeTotal--;
+                }
+            }, 1000);
+        }
+
+        // --- NEW SUBMISSION LOGIC ---
+
+        function initiateSubmit() {
+            // Pause the timer while the student decides
+            clearInterval(timerInterval);
+
+            const form = document.getElementById('exam-form');
+            const formData = new FormData(form);
+            
+            // Calculate answered questions
+            let answeredCount = 0;
+            for(let key of formData.keys()) {
+                if(key.startsWith('q')) answeredCount++;
+            }
+
+            const modal = document.getElementById('confirm-modal');
+            const txt = document.getElementById('confirm-text-body');
+            
+            if (answeredCount < 35) {
+                txt.innerHTML = `You have answered <strong>${answeredCount}</strong> out of 35 questions.<br><br>Unanswered questions will be marked incorrect. Are you sure you want to submit?`;
+            } else {
+                txt.innerHTML = "You have answered all 35 questions.<br><br>Are you sure you want to submit your exam now?";
+            }
+
+            // Show the custom modal
+            modal.classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            // Hide modal
+            document.getElementById('confirm-modal').classList.remove('active');
+            // Resume timer
+            startTimer(); 
+        }
+
+        function finalizeSubmission() {
+            // Ensure modal is closed
+            document.getElementById('confirm-modal').classList.remove('active');
+            // Stop timer permanently
+            clearInterval(timerInterval);
+
+            // Calculation logic
+            let score = 0;
+            const form = document.getElementById('exam-form');
+            const formData = new FormData(form);
+            const container = document.getElementById('explanation-container');
+            container.innerHTML = ""; // Clear previous
+
+            // Check every question
+            for (let i = 1; i <= 35; i++) {
+                const qKey = 'q' + i;
+                const userAns = formData.get(qKey);
+                const correctAns = answers[qKey];
+                const explanation = explanations[qKey];
+
+                let div = document.createElement('div');
+                div.className = "explanation-item";
+
+                if (userAns === correctAns) {
+                    score++;
+                    div.classList.add("correct");
+                    div.innerHTML = `<strong>Q${i}: Correct!</strong> (${userAns})<br>${explanation}`;
+                } else {
+                    div.classList.add("incorrect");
+                    div.innerHTML = `<strong>Q${i}: Incorrect.</strong> You chose: ${userAns || "None"}. <br><em>Correct Answer: ${correctAns}</em><br>${explanation}`;
+                }
+                container.appendChild(div);
+            }
+
+            // Show Results
+            document.getElementById('exam-interface').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'flex'; // Use flex to center properly if needed, or stick to block/custom-modal class
+            document.getElementById('result-screen').classList.add('active'); // Activate the modal class
+
+            document.getElementById('res-name').innerText = document.getElementById('studentName').value;
+            document.getElementById('res-id').innerText = document.getElementById('studentNumber').value;
+            document.getElementById('final-score').innerText = score + " / 35";
+        }
+    </script>
+</body>
+</html>
